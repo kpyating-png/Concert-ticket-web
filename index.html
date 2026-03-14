@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คอนเสิร์ตลูกทุ่งไทย หัวใจอีสาน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;600&display=swap" rel="stylesheet">
+    <style>
+        /* ตั้งค่าฟอนต์และการออกแบบพื้นฐาน */
+        :root {
+            --red: #e60000;
+            --black: #000000;
+            --white: #ffffff;
+            --gray: #333333;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            scroll-behavior: smooth;
+        }
+
+        /* หัวข้อ DawnoraTH (จำลองด้วยฟอนต์หนาพิเศษ) */
+        h1 {
+            font-size: 4rem;
+            margin: 0;
+            color: var(--white);
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 2rem;
+            font-weight: 200;
+            margin-top: 10px;
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            background-color: var(--red);
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+        }
+
+        .sidebar a {
+            padding: 15px 32px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            color: var(--white);
+            display: block;
+            transition: 0.3s;
+            font-weight: 300;
+        }
+
+        .sidebar a:hover {
+            background-color: rgba(0,0,0,0.2);
+        }
+
+        .menu-btn {
+            font-size: 30px;
+            cursor: pointer;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            color: var(--white);
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .active-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Buttons */
+        .btn-red {
+            background-color: var(--red);
+            color: var(--white);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 30px;
+            font-weight: 300;
+            transition: transform 0.2s;
+        }
+
+        .btn-red:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+        }
+
+        /* Selection Styling */
+        .select-group {
+            margin: 20px 0;
+            text-align: left;
+            width: 300px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            background: var(--white);
+            border: none;
+            margin-top: 10px;
+        }
+
+        /* Seat Map */
+        .seat-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .seat {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--red);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .seat.selected { background-color: var(--white); color: var(--black); }
+        .seat.occupied { background-color: var(--gray) !important; cursor: not-allowed; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            color: var(--black);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-btn" onclick="toggleNav()">&#9776;</div>
+
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" onclick="showPage('home')">- หน้าหลัก</a>
+        <a href="javascript:void(0)" onclick="showPage('history')">- ประวัติการสั่งซื้อ</a>
+    </div>
+
+    <section id="home" class="page active-page">
+        <h1>คอนเสิร์ตลูกทุ่งไทย หัวใจอีสาน</h1>
+        <div class="subtitle">คนยุคใหม่ฮัวใจอีสาน ม่วนฮักหลายกับศิลปินระดับดาวอังคาร</div>
+        <button class="btn-red" onclick="showPage('booking')">ซื้อบัตรคอนเสิร์ต</button>
+    </section>
+
+    <section id="booking" class="page">
+        <h2>เลือกวันและรอบการแสดง</h2>
+        <div class="select-group">
+            <label>วันที่</label>
+            <select id="dateSelect" onchange="checkBookingInputs()">
+                <option value="">-- กรุณาเลือกวันที่ --</option>
+                <option value="14 พฤษภาคม">วันที่ 14 พฤษภาคม</option>
+                <option value="15 พฤษภาคม">วันที่ 15 พฤษภาคม</option>
+            </select>
+        </div>
+        <div class="select-group">
+            <label>รอบการแสดง</label>
+            <select id="timeSelect" onchange="checkBookingInputs()">
+                <option value="">-- กรุณาเลือกเวลา --</option>
+                <option value="8.10-15.50">8.10 - 15.50 น.</option>
+            </select>
+        </div>
+        <button id="nextBtn" class="btn-red" disabled onclick="goSeatSelection()">ไปต่อ</button>
+    </section>
+
+    <section id="seats" class="page">
+        <h2 id="seatTitle">เลือกที่นั่ง</h2>
+        <div class="seat-container" id="seatGrid"></div>
+        <button class="btn-red" onclick="showPage('home')" style="background:none; border: 1px solid white;">ย้อนกลับ</button>
+    </section>
+
+    <section id="history" class="page">
+        <h2>ประวัติการจองบัตร</h2>
+        <div id="historyContent" style="font-weight: 200; margin-top:20px;">
+            ยังไม่มีข้อมูลการจอง
+        </div>
+    </section>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalText">เลือกตรงนี้หรือไม่?</h3>
+            <button class="btn-red" id="confirmOk">ตกลง</button>
+            <button class="btn-red" style="background:#ccc; color: black;" onclick="closeModal()">ยกเลิก</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedSeat = null;
+        let db = { "14 พฤษภาคม": [], "15 พฤษภาคม": [] }; // จำลองฐานข้อมูลที่นั่งที่ถูกจองแล้ว
+
+        function toggleNav() {
+            const side = document.getElementById("mySidebar");
+            side.style.width = side.style.width === "250px" ? "0" : "250px";
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+            toggleNav();
+            if(pageId === 'home') document.getElementById("mySidebar").style.width = "0";
+        }
+
+        function checkBookingInputs() {
+            const d = document.getElementById("dateSelect").value;
+            const t = document.getElementById("timeSelect").value;
+            document.getElementById("nextBtn").disabled = !(d && t);
+        }
+
+        function goSeatSelection() {
+            const date = document.getElementById("dateSelect").value;
+            document.getElementById('seatTitle').innerText = `ผังที่นั่งวันที่ ${date}`;
+            renderSeats(date);
+            showPage('seats');
+        }
+
+        function renderSeats(date) {
+            const grid = document.getElementById("seatGrid");
+            grid.innerHTML = "";
+            for (let i = 1; i <= 15; i++) {
+                const seatId = `A${i}`;
+                const div = document.createElement("div");
+                div.className = "seat";
+                if (db[date].includes(seatId)) div.classList.add("occupied");
+                div.innerText = seatId;
+                div.onclick = () => { if(!div.classList.contains('occupied')) openModal(seatId, date); };
+                grid.appendChild(div);
+            }
+        }
+
+        function openModal(seatId, date) {
+            selectedSeat = { seatId, date };
+            document.getElementById("modalText").innerText = `คุณต้องการเลือกที่นั่ง ${seatId} หรือไม่?`;
+            document.getElementById("confirmModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("confirmModal").style.display = "none";
+            showPage('home'); // กดยกเลิกกลับหน้าแรกตามโจทย์
+        }
+
+        document.getElementById("confirmOk").onclick = () => {
+            const { seatId, date } = selectedSeat;
+            db[date].push(seatId); // บันทึกว่าถูกจองแล้ว
+            
+            // อัปเดตหน้าประวัติ
+            const history = document.getElementById("historyContent");
+            history.innerHTML = `
+                <div style="border: 1px solid white; padding: 20px; margin-bottom:10px;">
+                    <p>เลขที่นั่ง: ${seatId}</p>
+                    <p>เวลาการแสดง: 8.10 - 15.50 น.</p>
+                    <p>วันที่: ${date}</p>
+                </div>
+            ` + (history.innerHTML === "ยังไม่มีข้อมูลการจอง" ? "" : history.innerHTML);
+            
+            document.getElementById("confirmModal").style.display = "none";
+            showPage('history');
+        };
+    </script>
+</body>
+</html>
